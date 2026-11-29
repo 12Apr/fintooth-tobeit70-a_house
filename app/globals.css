@@ -1,0 +1,22 @@
+@import "tailwindcss";
+@theme {
+  --font-sans: "IBM Plex Sans Thai", "Noto Sans Thai", ui-sans-serif, system-ui, sans-serif;
+  --color-primary-50: #f6f2fc; --color-primary-100: #ece4f9; --color-primary-200: #d9c9f2; --color-primary-300: #bda3e7; --color-primary-400: #9d78d8;
+  --color-primary-500: #7f54c6; --color-primary-600: #6a3cae; --color-primary-700: #562f90; --color-primary-800: #432574; --color-primary-900: #2d1a4f;
+  --color-primary: var(--color-primary-600);
+  --color-cream: #f7edd0; --color-ink: #1f1733; --color-ink-soft: #5b5470; --color-line: #e7e1f2; --color-canvas: #f8f6fc;
+  --color-danger: #c8374b; --color-ok: #17825d; --color-warn: #b7791f;
+  --radius-card: 1.25rem;
+  --shadow-soft: 0 1px 2px rgb(45 26 79 / 0.04), 0 8px 24px -12px rgb(45 26 79 / 0.14);
+  --shadow-lift: 0 18px 40px -16px rgb(86 47 144 / 0.45);
+}
+html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+body { background: var(--color-canvas); color: var(--color-ink); font-family: var(--font-sans); -webkit-font-smoothing: antialiased; min-height: 100dvh; }
+:focus-visible { outline: 2px solid var(--color-primary-500); outline-offset: 2px; border-radius: 6px; }
+dialog { color: inherit; }
+dialog::backdrop { background: rgb(31 23 51 / 0.55); backdrop-filter: blur(3px); }
+dialog[open] { animation: pop 0.18s ease-out; }
+@keyframes pop { from { opacity: 0; transform: translateY(8px) scale(0.98); } to { opacity: 1; transform: none; } }
+.pb-safe { padding-bottom: calc(env(safe-area-inset-bottom) + 0.5rem); }
+.no-scrollbar::-webkit-scrollbar { display: none; } .no-scrollbar { scrollbar-width: none; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; } }
