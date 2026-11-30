@@ -24,26 +24,14 @@ const fmtKm = (v: number) => (v < 1 ? `${Math.round(v * 1000)} ม.` : `${v.toFi
 const mapsDir = (c: Clinic) => `https://www.google.com/maps/dir/?api=1&destination=${c.lat},${c.lon}&travelmode=driving`;
 const mapsView = (c: Clinic) => `https://www.google.com/maps/search/?api=1&query=${c.lat},${c.lon}`;
 
-const OVERPASS = ["https://overpass-api.de/api/interpreter", "https://overpass.private.coffee/api/interpreter", "https://overpass.kumi.systems/api/interpreter"];
-async function overpass(q: string) {
-  let last: unknown;
-  for (const url of OVERPASS) {
-    const ctl = new AbortController(); const timer = setTimeout(() => ctl.abort(), 15_000);
-    try { const r = await fetch(url, { method: "POST", body: "data=" + encodeURIComponent(q), headers: { "Content-Type": "application/x-www-form-urlencoded" }, signal: ctl.signal }); if (r.ok) return r; last = new Error(String(r.status)); }
-    catch (e) { last = e; } finally { clearTimeout(timer); }
-  }
-  throw last ?? new Error("overpass");
-}
 async function fetchClinics(lat: number, lon: number, radius: number): Promise<Clinic[]> {
-  const q = `[out:json][timeout:12];(nwr["amenity"="dentist"](around:${radius},${lat},${lon});nwr["healthcare"="dentist"](around:${radius},${lat},${lon}););out center tags 120;`;
-  const r = await overpass(q);
-  const j = (await r.json()) as { elements: { type: string; id: number; lat?: number; lon?: number; center?: { lat: number; lon: number }; tags?: Record<string, string> }[] };
+  const r = await fetch("/api/clinics", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ lat, lon, radius }) });
+  if (!r.ok) throw new Error(String(r.status));
+  const j = (await r.json()) as { items: { id: string; name: string; address: string; lat: number; lon: number; text: string }[] };
   const seen = new Set<string>();
-  return j.elements.flatMap((e) => {
-    const la = e.lat ?? e.center?.lat, lo = e.lon ?? e.center?.lon, tg = e.tags ?? {}; if (la == null || lo == null) return [];
-    const name = tg["name:th"] || tg.name || tg["name:en"] || "คลินิกทันตกรรม"; const key = `${name}|${la.toFixed(4)}|${lo.toFixed(4)}`; if (seen.has(key)) return []; seen.add(key);
-    const addr = [tg["addr:housenumber"], tg["addr:street"], tg["addr:subdistrict"] || tg["addr:suburb"], tg["addr:district"] || tg["addr:city"], tg["addr:province"] || tg["addr:state"]].filter(Boolean).join(" ") || tg["addr:full"] || "";
-    return [{ id: `${e.type}${e.id}`, name, address: addr, lat: la, lon: lo, km: km(lat, lon, la, lo), phone: tg.phone || tg["contact:phone"], text: [name, tg["name:en"], tg.description, tg["healthcare:speciality"], tg.speciality].filter(Boolean).join(" ") }];
+  return j.items.flatMap((e) => {
+    const key = `${e.name}|${e.lat.toFixed(4)}|${e.lon.toFixed(4)}`; if (seen.has(key)) return []; seen.add(key);
+    return [{ ...e, km: km(lat, lon, e.lat, e.lon) }];
   }).sort((a, b) => a.km - b.km);
 }
 
