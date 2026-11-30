@@ -15,7 +15,8 @@ export default async function Page() {
     db.select({ a: t.appointments, name: t.profiles.fullName }).from(t.appointments).innerJoin(t.profiles, eq(t.profiles.id, t.appointments.patientId))
       .where(and(eq(t.appointments.doctorId, me.id), eq(t.appointments.status, "booked"), gte(t.appointments.endsAt, new Date(Date.now() - 30 * 60_000)))).orderBy(asc(t.appointments.startsAt)).limit(30),
   ]);
-  const status = d?.status ?? "incomplete";
+  const profileDone = !!(d?.specialty?.trim() && d?.education?.trim() && d?.licenseNumber?.trim());
+  const status = d?.status === "pending" && !profileDone ? "incomplete" : d?.status ?? "incomplete"; // signed up with only a licence: still must complete the profile
   const banner = { incomplete: ["warn", "กรอกเลขใบประกอบวิชาชีพและข้อมูลโปรไฟล์ เพื่อส่งให้แอดมินตรวจสอบ", ShieldAlert], pending: ["warn", "รอแอดมินตรวจสอบเลขใบประกอบ — ยังไม่แสดงในหน้าปรึกษาออนไลน์", Clock],
     approved: ["ok", "อนุมัติแล้ว — โปรไฟล์ของคุณแสดงในหน้าปรึกษาออนไลน์", ShieldCheck], rejected: ["danger", `ไม่ผ่านการตรวจสอบ: ${d?.rejectedReason ?? ""} — แก้ไขแล้วส่งใหม่ได้`, ShieldAlert] } as const;
   const [tone, text, Icon] = banner[status];

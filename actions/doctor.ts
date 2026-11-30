@@ -9,8 +9,8 @@ import { rateLimit } from "@/lib/ratelimit";
 const hhmm = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/);
 const schema = z.object({
   fullName: z.string().trim().min(2).max(120), license: z.string().trim().min(3).max(30).regex(/^[0-9A-Za-zก-๙\-\/ ]+$/, "เลขใบประกอบไม่ถูกต้อง"),
-  specialty: z.string().trim().max(120).optional(), years: z.number().int().min(0).max(70), experienceText: z.string().trim().max(1000).optional(),
-  education: z.string().trim().max(500).optional(), bio: z.string().trim().max(1500).optional(), slotMinutes: z.union([z.literal(15), z.literal(20), z.literal(30), z.literal(45), z.literal(60)]),
+  specialty: z.string().trim().min(2, "กรุณากรอกความเชี่ยวชาญ").max(120), years: z.number().int().min(0).max(70), experienceText: z.string().trim().max(1000).optional(),
+  education: z.string().trim().min(2, "กรุณากรอกวุฒิการศึกษา").max(500), bio: z.string().trim().max(1500).optional(), slotMinutes: z.union([z.literal(15), z.literal(20), z.literal(30), z.literal(45), z.literal(60)]),
   availability: z.array(z.object({ weekday: z.number().int().min(0).max(6), start: hhmm, end: hhmm })).max(7).refine((a) => a.every((x) => x.end > x.start) && new Set(a.map((x) => x.weekday)).size === a.length, "เวลาทำการไม่ถูกต้อง"),
 });
 export async function saveDoctorProfile(input: unknown): Promise<ActionResult<{ status: string }>> {
