@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import { ToastProvider } from "@/components/ui/toast";
 export const metadata: Metadata = {
-  title: { default: "FinTooth — ดูแลฟัน ปรึกษาหมอ ได้ในที่เดียว", template: "%s · FinTooth" },
+  title: { default: "FinTooth — ถ้าคุณใช้เราคุณจะ Fintooth", template: "%s · FinTooth" },
   description: "Passport สุขภาพฟัน ปรึกษาทันตแพทย์ออนไลน์ และค้นหาคลินิกใกล้คุณ",
   icons: { icon: "/icon.png", apple: "/logo.png" }, robots: { index: false, follow: false },
 };
