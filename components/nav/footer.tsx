@@ -19,7 +19,7 @@ export function Footer({ patient }: { patient: boolean }) {
           <p className="mt-2 text-sm text-ink-soft">การปรึกษาออนไลน์ไม่ใช่บริการฉุกเฉิน หากมีอาการรุนแรงให้โทร 1669</p>
         </div>
       </div>
-      <div className="border-t border-line py-4 text-center text-xs text-ink-soft">© {new Date().getFullYear()} FinTooth · แผนที่© ผู้ร่วมสร้าง OpenStreetMap</div>
+      <div className="border-t border-line py-4 text-center text-xs text-ink-soft">© {new Date().getFullYear()} FinTooth · <Link className="hover:text-primary-700" href="/privacy">ความเป็นส่วนตัว</Link> · <Link className="hover:text-primary-700" href="/terms">ข้อกำหนด</Link> · แผนที่© ผู้ร่วมสร้าง OpenStreetMap</div>
     </footer>
   );
 }

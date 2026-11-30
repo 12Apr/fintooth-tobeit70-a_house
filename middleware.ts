@@ -1,6 +1,6 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
-const PUBLIC = ["/login", "/auth/callback", "/auth/signout"];
+const PUBLIC = ["/login", "/auth/callback", "/auth/signout", "/privacy", "/terms"];
 export async function middleware(request: NextRequest) {
   // Supabase redirects to the site root (already in the allow-list); forward the OAuth/email code to the real handler.
   if (request.nextUrl.pathname === "/" && request.nextUrl.searchParams.has("code")) { const u = request.nextUrl.clone(); u.pathname = "/auth/callback"; return NextResponse.redirect(u); }
