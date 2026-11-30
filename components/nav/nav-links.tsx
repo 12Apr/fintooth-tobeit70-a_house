@@ -30,7 +30,7 @@ export function NavLinks({ role, className }: { role: AppRole; className?: strin
 export function BottomNav({ role }: { role: AppRole }) {
   const path = usePathname();
   if (role !== "patient") return null;
-  if (/^\/consult\/room\//.test(path)) return null; // full-screen chat
+  if (/^\/consult\/room\//.test(path)) return null;
   return (
     <nav aria-label="เมนูหลัก" className="pb-safe fixed inset-x-0 bottom-0 z-40 border-t border-line bg-white/95 backdrop-blur-lg md:hidden">
       <ul className="mx-auto grid max-w-md grid-cols-5">

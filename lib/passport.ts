@@ -45,7 +45,6 @@ export const EMPTY_PASSPORT: PassportData = {
 };
 export type PassportView = PassportData & { avatarUrl: string | null; insuranceCardUrl: string | null };
 
-/** NEVER sent to a doctor: birth date, phone, emergency contact, insurance company/policy/limit/used/reset date, card photo. */
 export const HIDDEN_FROM_DOCTOR = ["birthDate", "phone", "emergencyName", "emergencyPhone", "insuranceCompany", "policyNumber", "annualLimit", "usedAmount", "insuranceResetDate"] as const;
 export type DoctorPassportView = Omit<PassportData, (typeof HIDDEN_FROM_DOCTOR)[number]> & { avatarUrl: string | null };
 export function toDoctorView(full: PassportData, avatarUrl: string | null): DoctorPassportView {

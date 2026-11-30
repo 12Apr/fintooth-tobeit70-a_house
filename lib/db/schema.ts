@@ -1,4 +1,3 @@
-// Query-builder schema only. Tables, RLS, triggers and storage come from supabase/migrations/0001_fintooth.sql
 import { bigint, date, index, integer, jsonb, numeric, pgTable, primaryKey, smallint, text, time, timestamp, uuid } from "drizzle-orm/pg-core";
 
 export type AppRole = "patient" | "doctor" | "admin";

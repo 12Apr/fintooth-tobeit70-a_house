@@ -3,7 +3,6 @@ import { Star } from "lucide-react";
 import { cn, initials } from "@/lib/utils";
 export function Avatar({ src, name, className }: { src?: string | null; name?: string | null; className?: string }) {
   return src ? (
-    // eslint-disable-next-line @next/next/no-img-element
     <img src={src} alt={name ?? ""} referrerPolicy="no-referrer" className={cn("h-12 w-12 rounded-full object-cover", className)} />
   ) : (
     <span className={cn("grid h-12 w-12 place-items-center rounded-full bg-primary-100 font-semibold text-primary-700", className)} aria-label={name ?? ""}>{initials(name)}</span>

@@ -1,7 +1,6 @@
 import { AlertTriangle, Phone } from "lucide-react";
 import { Avatar } from "@/components/ui/bits";
 import { cn, fmtDate } from "@/lib/utils";
-/** ID-card style Passport (1.586:1), primary purple. Shows: name, photo, birth date, drug allergy, phone. */
 export function PassportCard({ name, birthDate, allergies, phone, avatarUrl, code, className, interactive }: { name: string; birthDate: string; allergies: string; phone: string; avatarUrl?: string | null; code: string; className?: string; interactive?: boolean }) {
   const noAllergy = !allergies || /^(ไม่มี|ไม่แพ้|-)/.test(allergies.trim());
   return (

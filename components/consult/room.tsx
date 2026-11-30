@@ -18,7 +18,6 @@ function Media({ path, kind }: { path: string; kind: "image" | "video" }) {
   const [url, setUrl] = React.useState<string | null>(null);
   React.useEffect(() => { supabaseBrowser().storage.from("consult-media").createSignedUrl(path, 3600).then(({ data }: { data: { signedUrl: string } | null }) => setUrl(data?.signedUrl ?? null)); }, [path]);
   if (!url) return <div className="grid h-40 w-56 place-items-center rounded-xl bg-primary-50"><Loader2 className="h-5 w-5 animate-spin text-primary-500" /></div>;
-  // eslint-disable-next-line @next/next/no-img-element
   return kind === "image" ? <a href={url} target="_blank" rel="noopener noreferrer"><img src={url} alt="รูปที่แนบ" className="max-h-72 rounded-xl" /></a> : <video src={url} controls playsInline className="max-h-72 rounded-xl" />;
 }
 function DiagramBubble({ m }: { m: Record<string, unknown> }) {
@@ -58,7 +57,6 @@ export function Room({ appointmentId, meId, role, otherName, startsAt, endsAt, i
   React.useEffect(() => { const i = setInterval(() => setNow(Date.now()), 15_000); return () => clearInterval(i); }, []);
   const add = React.useCallback((m: ChatMsg) => setMsgs((s) => (s.some((x) => x.id === m.id) ? s : [...s, m])), []);
 
-  // realtime messages (RLS: participants only) + slow poll as safety net
   React.useEffect(() => {
     if (initialState === "early" && !open) return;
     const sb = supabaseBrowser();
@@ -72,7 +70,6 @@ export function Room({ appointmentId, meId, role, otherName, startsAt, endsAt, i
   }, [appointmentId, add, initialState, open]);
 
   React.useEffect(() => { if (role === "patient" && open && !done) void ensurePassportShared(appointmentId); }, [role, open, done, appointmentId]);
-  // scroll only inside the message list; follow new content while the user is near the bottom
   const toBottom = React.useCallback(() => { const el = listRef.current; if (el) el.scrollTop = el.scrollHeight; }, []);
   React.useEffect(() => { const last = msgs[msgs.length - 1]; if (stick.current || last?.senderId === meId) { stick.current = true; toBottom(); } }, [msgs, peerTyping, done, didReview, meId, toBottom]);
   React.useEffect(() => {

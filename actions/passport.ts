@@ -34,7 +34,6 @@ export async function saveInsurance(input: unknown): Promise<ActionResult> {
   try { const me = await actionMe(["patient"]); const p = insuranceSchema.safeParse(input); if (!p.success) return fail(first(p.error)); await mergePassport(me.id, p.data); revalidatePath("/", "layout"); return { ok: true }; }
   catch (e) { return fail(msg(e)); }
 }
-/** After the browser uploaded straight to Storage (RLS: own folder only). */
 export async function attachPassportFile(kind: "avatar" | "card", path: string): Promise<ActionResult> {
   try {
     const me = await actionMe(["patient"]);

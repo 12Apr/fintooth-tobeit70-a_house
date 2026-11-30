@@ -23,7 +23,7 @@ export async function getDoctorReviews(doctorId: string): Promise<ActionResult<{
   try {
     await actionMe(["patient"]); if (!uuid.safeParse(doctorId).success) return fail("ข้อมูลไม่ถูกต้อง");
     const rows = await db.select({ r: t.reviews, name: t.profiles.fullName }).from(t.reviews).leftJoin(t.profiles, eq(t.profiles.id, t.reviews.patientId)).where(eq(t.reviews.doctorId, doctorId)).orderBy(desc(t.reviews.createdAt)).limit(30);
-    return { ok: true, items: rows.filter((x) => x.r.comment).map(({ r, name }) => ({ id: r.id, rating: r.rating, comment: r.comment ?? "", at: r.createdAt.toISOString(), who: name ? `${name.trim().slice(0, 1)}****` : "ผู้ใช้งาน" })) }; // reviewer masked
+    return { ok: true, items: rows.filter((x) => x.r.comment).map(({ r, name }) => ({ id: r.id, rating: r.rating, comment: r.comment ?? "", at: r.createdAt.toISOString(), who: name ? `${name.trim().slice(0, 1)}****` : "ผู้ใช้งาน" })) };
   } catch (e) { return fail(msg(e)); }
 }
 export async function bookAppointment(input: unknown): Promise<ActionResult<{ id: string }>> {
@@ -39,7 +39,7 @@ export async function bookAppointment(input: unknown): Promise<ActionResult<{ id
     const startsAt = bkkToDate(date, time), endsAt = new Date(startsAt.getTime() + doc.slotMinutes * 60_000);
     let id: string;
     try { const [row] = await db.insert(t.appointments).values({ patientId: me.id, doctorId, startsAt, endsAt, reason: reason || null }).returning({ id: t.appointments.id }); id = row.id; }
-    catch (e) { if (dbCode(e) === "23P01" || dbCode(e) === "23505") return fail("เวลานี้ถูกจองแล้ว หรือคุณมีนัดซ้อนกับช่วงเวลานี้"); throw e; } // DB exclusion constraint = race-proof
+    catch (e) { if (dbCode(e) === "23P01" || dbCode(e) === "23505") return fail("เวลานี้ถูกจองแล้ว หรือคุณมีนัดซ้อนกับช่วงเวลานี้"); throw e; }
     revalidatePath("/", "layout");
     return { ok: true, id };
   } catch (e) { return fail(msg(e)); }
@@ -52,7 +52,6 @@ export async function cancelAppointment(id: string): Promise<ActionResult> {
     revalidatePath("/", "layout"); return { ok: true };
   } catch (e) { return fail(msg(e)); }
 }
-/** For the 15-minute in-app reminder. */
 export async function getNextAppointment(): Promise<{ id: string; startsAt: string; endsAt: string; withName: string } | null> {
   try {
     const me = await actionMe(["patient", "doctor"]);

@@ -1,6 +1,5 @@
 import "server-only";
 import { createCipheriv, createDecipheriv, randomBytes } from "node:crypto";
-/** Application-level AES-256-GCM. Key = DATA_ENCRYPTION_KEY (32 bytes, base64). */
 function key(): Buffer {
   const raw = process.env.DATA_ENCRYPTION_KEY;
   if (!raw) throw new Error("DATA_ENCRYPTION_KEY is not set (run: npm run gen:key)");

@@ -4,7 +4,6 @@ import { Logo } from "@/components/brand/logo";
 import { Avatar } from "@/components/ui/bits";
 import { NavLinks } from "@/components/nav/nav-links";
 import type { Me } from "@/lib/auth";
-// No "back office" button here (removed per spec): admin/doctor areas have their own role-based nav.
 export function Navbar({ me }: { me: Me }) {
   return (
     <header className="sticky top-0 z-40 border-b border-line bg-white/85 backdrop-blur-lg">

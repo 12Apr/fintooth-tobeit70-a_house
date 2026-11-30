@@ -1,5 +1,4 @@
--- FinTooth: schema + RLS + Storage + Realtime. Run once in Supabase SQL Editor (re-runnable).
--- All writes go through Next.js server actions (server-side DB connection). Browsers get read-only RLS access to a few rows.
+
 create extension if not exists btree_gist;
 create extension if not exists pgcrypto;
 
@@ -30,7 +29,6 @@ create table if not exists public.doctor_availability (
   start_time time not null, end_time time not null check (end_time > start_time),
   primary key (doctor_id, weekday));
 
--- personal/medical fields live AES-256-GCM encrypted in data_enc (key only on the Next.js server)
 create table if not exists public.passports (
   user_id uuid primary key references public.profiles(id) on delete cascade,
   data_enc text not null, last_dental_check date, insurance_reset_date date,
@@ -149,7 +147,6 @@ end $$;
 drop trigger if exists refresh_doctor_rating on public.reviews;
 create trigger refresh_doctor_rating after insert or update on public.reviews for each row execute function public.refresh_doctor_rating();
 
--- RLS: deny-by-default for browser roles
 alter table public.profiles enable row level security; alter table public.doctor_profiles enable row level security;
 alter table public.doctor_availability enable row level security; alter table public.passports enable row level security;
 alter table public.teeth_customs enable row level security; alter table public.symptom_reports enable row level security;
@@ -172,7 +169,6 @@ drop policy if exists ft_profiles_counterpart_read on public.profiles;
 create policy ft_profiles_counterpart_read on public.profiles for select to authenticated
   using (exists (select 1 from public.appointments a where (a.patient_id = auth.uid() and a.doctor_id = profiles.id) or (a.doctor_id = auth.uid() and a.patient_id = profiles.id)));
 
--- Realtime (chat rows + private WebRTC signalling channel "call:<appointment_id>")
 do $$ begin alter publication supabase_realtime add table public.messages; exception when duplicate_object then null; end $$;
 do $$ begin alter publication supabase_realtime add table public.appointments; exception when duplicate_object then null; end $$;
 drop policy if exists ft_call_read on realtime.messages;
@@ -182,7 +178,6 @@ drop policy if exists ft_call_write on realtime.messages;
 create policy ft_call_write on realtime.messages for insert to authenticated with check (realtime.topic() like 'call:%' and exists (
   select 1 from public.appointments a where a.id::text = split_part(realtime.topic(), ':', 2) and auth.uid() in (a.patient_id, a.doctor_id) and a.status = 'booked'));
 
--- Storage: all buckets private
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types) values
  ('passport-avatars','passport-avatars',false,3145728,array['image/jpeg','image/png','image/webp']),
  ('insurance-cards','insurance-cards',false,5242880,array['image/jpeg','image/png','image/webp']),
@@ -206,5 +201,3 @@ create policy ft_media_read on storage.objects for select to authenticated using
 drop policy if exists ft_media_insert on storage.objects;
 create policy ft_media_insert on storage.objects for insert to authenticated with check (bucket_id='consult-media' and (storage.foldername(name))[2]=auth.uid()::text and exists (
   select 1 from public.appointments a where a.id::text=(storage.foldername(name))[1] and auth.uid() in (a.patient_id, a.doctor_id) and a.status='booked'));
-
--- First admin (run manually): update public.profiles set app_role='admin' where email='you@example.com';

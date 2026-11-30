@@ -30,7 +30,6 @@ export async function sendText(id: string, body: string): Promise<ActionResult> 
     await db.insert(t.messages).values({ appointmentId: a.id, senderId: me.id, kind: "text", body: b.data }); return { ok: true };
   } catch (e) { return fail(msg(e)); }
 }
-/** Auto-sent when the patient enters the room. Birth date, phone, emergency contact and ALL insurance data are stripped server-side. */
 export async function ensurePassportShared(id: string): Promise<ActionResult> {
   try {
     const { me, a, state } = await openRoom(id); if (me.role !== "patient" || state !== "open") return { ok: true };

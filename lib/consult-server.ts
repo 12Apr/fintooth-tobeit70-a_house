@@ -5,7 +5,6 @@ import { DEFAULT_HOURS, ROOM_GRACE_AFTER_MIN, ROOM_OPEN_BEFORE_MIN, bkkToDate, g
 
 export type DoctorCardData = { id: string; name: string; avatarUrl: string | null; specialty: string | null; experienceYears: number | null; experienceText: string | null; education: string | null; bio: string | null; rating: number; reviewCount: number };
 
-/** Only APPROVED doctors; the licence number is never returned. */
 export async function listApprovedDoctors(): Promise<DoctorCardData[]> {
   const rows = await db.select({ d: t.doctorProfiles, name: t.profiles.fullName, avatar: t.profiles.avatarUrl }).from(t.doctorProfiles)
     .innerJoin(t.profiles, eq(t.profiles.id, t.doctorProfiles.id)).where(eq(t.doctorProfiles.status, "approved"))
@@ -32,5 +31,5 @@ export function roomState(a: { startsAt: Date; endsAt: Date; status: string }, n
 }
 export async function getAppointmentFor(id: string, userId: string) {
   const [a] = await db.select().from(t.appointments).where(eq(t.appointments.id, id)).limit(1);
-  if (!a || (a.patientId !== userId && a.doctorId !== userId)) return null; return a; // non-participant == "not found"
+  if (!a || (a.patientId !== userId && a.doctorId !== userId)) return null; return a;
 }

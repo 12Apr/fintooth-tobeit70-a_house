@@ -6,11 +6,10 @@ import { getMe, homeFor } from "@/lib/auth";
 export async function GET(request: NextRequest) {
   const { searchParams, origin } = new URL(request.url);
   const code = searchParams.get("code"); const role = request.cookies.get("ft_role")?.value ?? null;
-  const base = origin; // redirect to the host the user is actually on
+  const base = origin;
   if (!code) return NextResponse.redirect(`${base}/login?error=oauth`);
   const { data, error } = await createClient().auth.exchangeCodeForSession(code);
   if (error || !data.session) return NextResponse.redirect(`${base}/login?error=oauth`);
-  // "Log in with Google" must not silently create an account: a brand-new Google user is removed again and sent to Register.
   if (role === "login") {
     const created = new Date(data.user.created_at).getTime(); const last = new Date(data.user.last_sign_in_at ?? data.user.created_at).getTime();
     const [prof] = await db.select({ onboarded: t.profiles.onboardedAt, role: t.profiles.appRole }).from(t.profiles).where(eq(t.profiles.id, data.user.id)).limit(1);
@@ -24,7 +23,6 @@ export async function GET(request: NextRequest) {
     }
   }
   let me = await getMe();
-  // Doctor via Google: only for a brand-new account; stays hidden until licence entered + admin approves.
   if (me && role === "doctor" && me.role === "patient" && !me.onboarded) {
     const [hasPassport] = await db.select({ u: t.passports.userId }).from(t.passports).where(eq(t.passports.userId, me.id)).limit(1);
     if (!hasPassport) {

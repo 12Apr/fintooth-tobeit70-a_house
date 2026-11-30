@@ -23,7 +23,6 @@ async function accessToken(userId: string): Promise<string | null> {
   } catch { return null; }
 }
 export interface EventInput { summary: string; description: string; start: Date; end: Date }
-/** Adds the event directly to the user's primary Google Calendar with a 15-minute popup reminder (no .ics). */
 export async function createCalendarEvent(userId: string, e: EventInput): Promise<string | null> {
   const token = await accessToken(userId); if (!token) return null;
   try {
@@ -36,5 +35,5 @@ export async function createCalendarEvent(userId: string, e: EventInput): Promis
 }
 export async function deleteCalendarEvent(userId: string, eventId: string | null) {
   if (!eventId) return; const token = await accessToken(userId); if (!token) return;
-  try { await fetch(`https://www.googleapis.com/calendar/v3/calendars/primary/events/${encodeURIComponent(eventId)}`, { method: "DELETE", headers: { Authorization: `Bearer ${token}` } }); } catch { /* best effort */ }
+  try { await fetch(`https://www.googleapis.com/calendar/v3/calendars/primary/events/${encodeURIComponent(eventId)}`, { method: "DELETE", headers: { Authorization: `Bearer ${token}` } }); } catch { }
 }

@@ -12,7 +12,6 @@ const csp = [
   "worker-src 'self' blob:", "object-src 'none'", "base-uri 'self'", "form-action 'self'", "frame-ancestors 'none'",
   ...(isDev ? [] : ["upgrade-insecure-requests"]),
 ].join("; ");
-/** @type {import('next').NextConfig} */
 export default {
   transpilePackages: ["three"], poweredByHeader: false, reactStrictMode: true,
   experimental: { serverActions: { bodySizeLimit: "2mb" } },

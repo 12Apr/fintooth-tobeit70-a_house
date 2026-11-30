@@ -12,7 +12,6 @@ export function iceServers(): RTCIceServer[] {
   return s;
 }
 
-/** 1:1 voice/video call. Signalling = private Supabase Realtime broadcast channel `call:<appointmentId>` (RLS: participants of a booked appointment only). Media is peer-to-peer DTLS-SRTP. */
 export class CallClient {
   private ch: RealtimeChannel; private pc: RTCPeerConnection | null = null; private local: MediaStream | null = null;
   private pendingIce: RTCIceCandidateInit[] = []; private isCaller = false; private video = false;
@@ -35,7 +34,6 @@ export class CallClient {
       if (["failed", "disconnected", "closed"].includes(pc.connectionState)) { this.cleanup(); this.cb.onState("idle"); }
     };
   }
-  /** Lightweight chat signals over the same private channel (only participants can join). Content is never trusted from here: "new" just makes the peer re-fetch via the server. */
   notifyTyping() { this.send({ t: "typing" }); }
   notifyNew() { this.send({ t: "new" }); }
   async start(video: boolean) { this.isCaller = true; this.video = video; if (!(await this.media(video))) return; this.cb.onVideo(video); this.cb.onState("calling"); this.send({ t: "invite", video }); }

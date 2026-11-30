@@ -72,7 +72,7 @@ function DoctorDialog({ d, onClose }: { d: DoctorCardData | null; onClose: () =>
   const toast = useToast(); const [booking, setBooking] = React.useState(false); const [reviews, setReviews] = React.useState<Review[] | null>(null);
   React.useEffect(() => { setBooking(false); setReviews(null); if (d) getDoctorReviews(d.id).then((r) => setReviews(r.ok ? r.items : [])); }, [d]);
   const share = async () => { if (!d) return; const url = `${location.origin}/consult?doctor=${d.id}`;
-    try { if (navigator.share) await navigator.share({ title: d.name, text: `โปรไฟล์ ${d.name} บน FinTooth`, url }); else { await navigator.clipboard.writeText(url); toast("คัดลอกลิงก์โปรไฟล์แล้ว"); } } catch { /* cancelled */ } };
+    try { if (navigator.share) await navigator.share({ title: d.name, text: `โปรไฟล์ ${d.name} บน FinTooth`, url }); else { await navigator.clipboard.writeText(url); toast("คัดลอกลิงก์โปรไฟล์แล้ว"); } } catch { } };
   return (
     <Dialog open={!!d} onClose={onClose} title={booking ? `จองปรึกษา ${d?.name ?? ""}` : "โปรไฟล์ทันตแพทย์"}>
       {d && (booking ? <Booking d={d} onBack={() => setBooking(false)} onDone={onClose} /> : (

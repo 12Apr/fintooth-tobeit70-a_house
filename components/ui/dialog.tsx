@@ -2,7 +2,6 @@
 import * as React from "react";
 import { X } from "lucide-react";
 import { cn } from "@/lib/utils";
-/** shadcn-style Dialog on the native <dialog> element (focus trap, ESC, a11y built in). */
 export function Dialog({ open, onClose, title, children, className, wide }: { open: boolean; onClose: () => void; title?: React.ReactNode; children: React.ReactNode; className?: string; wide?: boolean }) {
   const ref = React.useRef<HTMLDialogElement>(null);
   React.useEffect(() => { const d = ref.current; if (!d) return; if (open && !d.open) d.showModal(); if (!open && d.open) d.close(); }, [open]);

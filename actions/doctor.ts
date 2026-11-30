@@ -18,7 +18,6 @@ export async function saveDoctorProfile(input: unknown): Promise<ActionResult<{ 
     const me = await actionMe(["doctor"]); const p = schema.safeParse(input); if (!p.success) return fail(p.error.issues[0]?.message ?? "ข้อมูลไม่ถูกต้อง");
     if (!rateLimit(`doc:${me.id}`, 20, 60_000)) return fail("ทำรายการเร็วเกินไป");
     const d = p.data; const [cur] = await db.select().from(t.doctorProfiles).where(eq(t.doctorProfiles.id, me.id)).limit(1);
-    // Changing the licence number sends the account back to review; otherwise status is kept (approved stays approved).
     const licenceChanged = !cur || (cur.licenseNumber ?? "") !== d.license;
     const status = !cur || cur.status === "incomplete" || cur.status === "rejected" || licenceChanged ? "pending" : cur.status;
     await db.transaction(async (tx) => {

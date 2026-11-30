@@ -4,7 +4,6 @@ import Link from "next/link";
 import { BellRing } from "lucide-react";
 import { getNextAppointment } from "@/actions/consult";
 type Next = { id: string; startsAt: string; endsAt: string; withName: string } | null;
-/** 15-minute reminder: banner + browser notification (if permitted). Google Calendar adds its own popup too. */
 export function ReminderWatcher() {
   const [next, setNext] = React.useState<Next>(null); const [now, setNow] = React.useState(() => Date.now());
   React.useEffect(() => {
@@ -22,7 +21,7 @@ export function ReminderWatcher() {
         if (Notification.permission === "granted") new Notification("ใกล้ถึงเวลานัดปรึกษา", { body: `อีก ${Math.max(mins ?? 0, 0)} นาที กับ ${next.withName}`, icon: "/logo.png" });
         else if (Notification.permission === "default") Notification.requestPermission();
       }
-    } catch { /* storage blocked */ }
+    } catch { }
   }, [active, next, mins]);
   if (!active || !next) return null;
   return (

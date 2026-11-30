@@ -45,7 +45,7 @@ function PhotoPicker({ userId, kind, label, current, bucket, max, onDone }: { us
     <div>
       <span className="mb-1.5 block text-sm font-medium">{label}{kind === "card" && <Lockd />}</span>
       <label className={cn("flex cursor-pointer items-center gap-3 rounded-2xl border-2 border-dashed border-primary-200 bg-primary-50/50 p-3 hover:bg-primary-50", busy && "opacity-60")}>
-        {preview ? /* eslint-disable-next-line @next/next/no-img-element */ <img src={preview} alt="" className={cn("object-cover", kind === "avatar" ? "h-16 w-16 rounded-xl" : "h-16 w-24 rounded-lg")} />
+        {preview ? <img src={preview} alt="" className={cn("object-cover", kind === "avatar" ? "h-16 w-16 rounded-xl" : "h-16 w-24 rounded-lg")} />
           : <span className="grid h-16 w-16 place-items-center rounded-xl bg-primary-100 text-primary-500"><Camera className="h-6 w-6" /></span>}
         <span className="flex-1 text-sm text-ink-soft">{busy ? "กำลังอัปโหลด…" : "แตะเพื่อเลือกรูปภาพ"}</span><Upload className="h-5 w-5 text-primary-600" />
         <input type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" disabled={busy} onChange={(e) => onFile(e.target.files?.[0])} />

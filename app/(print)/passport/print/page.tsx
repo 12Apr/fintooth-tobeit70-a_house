@@ -23,7 +23,7 @@ export default async function Page({ searchParams }: { searchParams: { auto?: st
       <PrintButton auto={searchParams.auto === "1"} />
       <article className="mx-auto max-w-[210mm] bg-white p-8 shadow-soft print:max-w-none print:p-0 print:shadow-none">
         <header className="mb-6 flex items-center gap-4 rounded-2xl bg-primary-700 p-5 text-white">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
+          {}
           {p.avatarUrl ? <img src={p.avatarUrl} alt="" className="h-24 w-24 rounded-2xl border-2 border-white/60 object-cover" /> : <div className="grid h-24 w-24 place-items-center rounded-2xl bg-white/20 text-3xl font-bold">{(p.fullName || "?").slice(0, 1)}</div>}
           <div className="min-w-0 flex-1"><p className="text-xs uppercase tracking-widest text-primary-100">FinTooth · Dental Health Passport</p><h1 className="text-2xl font-bold">{v(p.fullName)}</h1>
             <p className="text-sm text-primary-100">{p.nickname ? `ชื่อเล่น ${p.nickname} · ` : ""}{label.gender(p.gender)} · วันเกิด {d(p.birthDate)}</p>
@@ -33,7 +33,7 @@ export default async function Page({ searchParams }: { searchParams: { auto?: st
         <Section title="ข้อมูลความปลอดภัย" rows={[["แพ้ยา", v(p.drugAllergies)], ["อาการหลังแพ้", v(p.allergyReaction)], ["แพ้สารอื่นๆ", v(p.otherAllergies)], ["โรคประจำตัว", v(p.chronicDiseases)], ["โรคที่เป็นความลับ", v(p.confidentialDiseases)], ["ยาที่ใช้ประจำ", v(p.regularMedications)],
           ["การตั้งครรภ์", label.pregnancy(p.pregnancy)], ["การสูบบุหรี่", label.smoking(p.smoking)], ["ปัญหาจากการทำฟัน", v(p.dentalProblems)], ["เคยฉายรังสี", p.radiation === "yes" ? `เคย ${p.radiationNote}`.trim() : "ไม่เคย"], ["ตรวจฟันครั้งล่าสุด", d(p.lastDentalCheck)]]} />
         <Section title="ประกันสุขภาพ" rows={[["ประเภทสิทธิ", v(p.coverageType)], ["บริษัทประกัน", v(p.insuranceCompany)], ["เลขกรมธรรม์", v(p.policyNumber)], ["วงเงินต่อปี", money(p.annualLimit)], ["ใช้ไปแล้ว", money(p.usedAmount)], ["วันที่รีเซ็ตสิทธิ", d(p.insuranceResetDate)]]} />
-        {p.insuranceCardUrl && <section className="mb-5 break-inside-avoid"><h2 className="mb-2 text-sm font-bold text-primary-800">รูปบัตรกรมธรรม์</h2>{/* eslint-disable-next-line @next/next/no-img-element */}<img src={p.insuranceCardUrl} alt="บัตรกรมธรรม์" className="max-h-56 rounded-lg border border-line" /></section>}
+        {p.insuranceCardUrl && <section className="mb-5 break-inside-avoid"><h2 className="mb-2 text-sm font-bold text-primary-800">รูปบัตรกรมธรรม์</h2>{}<img src={p.insuranceCardUrl} alt="บัตรกรมธรรม์" className="max-h-56 rounded-lg border border-line" /></section>}
         <footer className="mt-6 border-t border-line pt-3 text-[11px] text-ink-soft">ออกเอกสารเมื่อ {new Date().toLocaleString("th-TH", { timeZone: "Asia/Bangkok" })} · เอกสารนี้มีข้อมูลส่วนบุคคลและข้อมูลสุขภาพ กรุณาเก็บรักษาและแชร์เฉพาะผู้ที่จำเป็น</footer>
       </article>
     </main>

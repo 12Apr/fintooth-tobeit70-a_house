@@ -67,7 +67,7 @@ export function ClinicFinder() {
   const list = active.re ? items.filter((c) => active.re!.test(c.text)) : items;
   const share = async (c: Clinic) => {
     const data = { title: c.name, text: `${c.name}${c.address ? ` — ${c.address}` : ""}`, url: mapsView(c) };
-    try { if (navigator.share) await navigator.share(data); else { await navigator.clipboard.writeText(`${data.text}\n${data.url}`); toast("คัดลอกลิงก์คลินิกแล้ว"); } } catch { /* cancelled */ }
+    try { if (navigator.share) await navigator.share(data); else { await navigator.clipboard.writeText(`${data.text}\n${data.url}`); toast("คัดลอกลิงก์คลินิกแล้ว"); } } catch { }
   };
 
   return (

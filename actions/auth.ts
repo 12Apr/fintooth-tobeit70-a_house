@@ -26,7 +26,7 @@ export async function signUpEmail(input: unknown): Promise<ActionResult<{ needsC
   const d = p.data;
   const { data, error } = await createClient().auth.signUp({ email: d.email, password: d.password,
     options: { emailRedirectTo: site(),
-      data: { full_name: d.fullName, account_type: d.role, license_number: d.role === "doctor" ? d.licenseNumber : undefined } } }); // read by handle_new_user (never 'admin')
+      data: { full_name: d.fullName, account_type: d.role, license_number: d.role === "doctor" ? d.licenseNumber : undefined } } });
   if (error) return fail(error.message.toLowerCase().includes("registered") ? "อีเมลนี้ถูกใช้งานแล้ว" : "สมัครสมาชิกไม่สำเร็จ");
   return { ok: true, needsConfirm: !data.session };
 }
@@ -35,7 +35,7 @@ export async function googleStart(role: "patient" | "doctor" | "login"): Promise
   const r = role === "doctor" ? "doctor" : role === "patient" ? "patient" : "";
   cookies().set("ft_role", r || "login", { httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "lax", maxAge: 600, path: "/" });
   const { data, error } = await createClient().auth.signInWithOAuth({ provider: "google",
-    options: { redirectTo: site(), scopes: "openid email profile" } }); // basic scopes only: no Google verification warning
+    options: { redirectTo: site(), scopes: "openid email profile" } });
   if (error || !data.url) redirect("/login?error=oauth");
   redirect(data.url);
 }

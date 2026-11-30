@@ -1,4 +1,3 @@
-// Clinic time is Asia/Bangkok (UTC+7, no DST).
 export const TZ = "Asia/Bangkok";
 export const bkkToday = () => new Date().toLocaleDateString("en-CA", { timeZone: TZ });
 export const bkkToDate = (date: string, hhmm: string) => new Date(`${date}T${hhmm.slice(0, 5)}:00+07:00`);

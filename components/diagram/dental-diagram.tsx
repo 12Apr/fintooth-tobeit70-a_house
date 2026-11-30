@@ -41,7 +41,7 @@ export function DentalDiagram({ initialCustoms, records }: { initialCustoms: Cus
           </div>
           <button onClick={() => setLabels(!labels)} className="absolute right-3 top-3 rounded-full bg-white/90 px-3 py-1.5 text-sm font-medium shadow-soft">{labels ? "ซ่อนเลขซี่" : "แสดงเลขซี่"}</button>
         </div>
-        {/* BIG, easy "paired zone" toggle */}
+        {}
         {tab === "zone" && (
           <div className="grid grid-cols-2 gap-2" role="group" aria-label="โซนที่เลือกและโซนคู่สบ">
             <button disabled={!z} onClick={() => z && setZone(z.id)} className={cn("min-h-14 rounded-2xl border-2 px-4 py-3 text-left transition", z ? "border-primary-600 bg-primary-600 text-white" : "border-line bg-white text-ink-soft")}>

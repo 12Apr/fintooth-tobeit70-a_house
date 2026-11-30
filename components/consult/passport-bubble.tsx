@@ -6,7 +6,6 @@ import { supabaseBrowser } from "@/lib/supabase/client";
 import { Avatar } from "@/components/ui/bits";
 
 const v = (x: unknown) => (typeof x === "string" && x.trim() ? x : "—");
-/** The meta here was already stripped server-side (no birth date / phone / emergency / insurance). */
 export function PassportBubble({ meta, mine, viewer }: { meta: Record<string, unknown>; mine: boolean; viewer: "patient" | "doctor" }) {
   const [avatar, setAvatar] = React.useState<string | null>(null);
   React.useEffect(() => {

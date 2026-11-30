@@ -1,7 +1,4 @@
-/* Shared constants for the 3D dental diagram */
 
-/* Monochrome palette: one purple hue, varied by lightness only.
-   The gum is the single deliberate exception (red). */
 export const MONO = {
   50: "#F6F3FC",
   100: "#ECE6F8",
@@ -16,17 +13,16 @@ export const MONO = {
 } as const;
 
 export const GUM_COLOR = "#B93A48";
-export const RESTORATION_GRAY = "#9A98A6"; // neutral metal tone for fillings / crown collars
+export const RESTORATION_GRAY = "#9A98A6";
 
 export type ToothKind = "incisor" | "canine" | "premolar" | "molar";
 export interface ToothType {
   kind: ToothKind;
-  w: number; // mesiodistal width (mm, approx.)
-  h: number; // crown height
-  d: number; // buccolingual depth
+  w: number;
+  h: number;
+  d: number;
 }
 
-/* index 0..7 = FDI digit 1..8 (central incisor -> third molar) */
 export const TOOTH_TYPES: ToothType[] = [
   { kind: "incisor", w: 8.5, h: 10.5, d: 7 },
   { kind: "incisor", w: 6.5, h: 9.5, d: 6.5 },
@@ -38,8 +34,6 @@ export const TOOTH_TYPES: ToothType[] = [
   { kind: "molar", w: 9.5, h: 6.5, d: 9.5 },
 ];
 
-/* Dental sextants: 6 zones used to log symptoms (avoids mis-pointing at the wrong tooth
-   when the pain is referred). `pair` is the opposing zone where referred pain may originate. */
 export interface Sextant {
   id: number;
   name: string;
@@ -69,16 +63,15 @@ export const zoneRange = (z: Sextant): string => `${z.teeth[0]}–${z.teeth[z.te
 
 export const isWisdom = (fdi: number): boolean => fdi % 10 === 8;
 
-/* Per-tooth customization ("Customize My Teeth") */
 export type Restoration = "none" | "filling" | "crown";
 
 export interface ToothCustom {
-  missing: boolean; // extracted / lost -> ghost
-  sink: number; // 0..1, how far the tooth is sunk in the gum (impacted / not erupted)
-  tilt: boolean; // tilted 45 degrees (impacted wisdom tooth)
-  dx: number; // sideways shift (crowding), model units
-  dz: number; // forward / backward shift (protrusion)
-  rot: number; // rotation around the vertical axis, degrees
+  missing: boolean;
+  sink: number;
+  tilt: boolean;
+  dx: number;
+  dz: number;
+  rot: number;
   resto: Restoration;
 }
 

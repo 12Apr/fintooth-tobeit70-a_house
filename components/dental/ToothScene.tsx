@@ -31,16 +31,15 @@ export interface ToothSceneProps {
   children?: React.ReactNode;
 }
 
-/* ---------- geometry ---------- */
-const A = 34; // half arch width
-const B = 46; // arch depth
-const ZS = 23; // centre the arch on the origin
-const HC = 9; // crown height reference
-const GAP = 6; // visual gap between the two jaws
+const A = 34;
+const B = 46;
+const ZS = 23;
+const HC = 9;
+const GAP = 6;
 const GUM_R = 5.5;
 const GUM_SY = 1.4;
 const GUM_Y = -6.5;
-const SINK_MAX = 7; // mm a tooth can sink into the gum
+const SINK_MAX = 7;
 
 const PRESETS: Record<ViewMode, { p: [number, number, number]; t: [number, number, number] }> = {
   all: { p: [0, 55, 185], t: [0, 0, -6] },
@@ -166,7 +165,6 @@ export const ToothScene: React.FC<ToothSceneProps> = (props) => {
   const hovRef = useRef<number | null>(null);
   const [failed, setFailed] = useState(false);
 
-  /* ---------- build the scene once ---------- */
   useEffect(() => {
     const host = hostRef.current;
     if (!host) return;
@@ -192,8 +190,6 @@ export const ToothScene: React.FC<ToothSceneProps> = (props) => {
     controls.minDistance = 70;
     controls.maxDistance = 320;
     controls.enablePan = false;
-    // On touch screens leave vertical swipes to the page so it can still scroll;
-    // up/down viewing angles are available through the view buttons instead.
     if (window.matchMedia("(pointer: coarse)").matches) el.style.touchAction = "pan-y";
 
     scene.add(new THREE.HemisphereLight(0xffffff, MONO[300], 0.95));
@@ -293,7 +289,6 @@ export const ToothScene: React.FC<ToothSceneProps> = (props) => {
     lower.position.y = -HC - GAP / 2;
     scene.add(upper, lower);
 
-    /* camera tween between presets */
     let anim: {
       t: number;
       fp: THREE.Vector3;
@@ -314,7 +309,6 @@ export const ToothScene: React.FC<ToothSceneProps> = (props) => {
       };
     };
 
-    /* keep the whole arch in frame on narrow (portrait) screens */
     const resize = () => {
       const w = host.clientWidth;
       const h = host.clientHeight;
@@ -338,7 +332,6 @@ export const ToothScene: React.FC<ToothSceneProps> = (props) => {
 
     apiRef.current = { teeth, go };
 
-    /* picking */
     const ray = new THREE.Raycaster();
     const ndc = new THREE.Vector2();
     const hit = (e: PointerEvent): number | null => {
@@ -384,7 +377,6 @@ export const ToothScene: React.FC<ToothSceneProps> = (props) => {
     el.addEventListener("pointerup", onUp);
     el.addEventListener("pointerleave", onLeave);
 
-    /* render loop: only motion lives here, colours are applied in an effect */
     let raf = 0;
     const tick = () => {
       raf = requestAnimationFrame(tick);
@@ -431,7 +423,6 @@ export const ToothScene: React.FC<ToothSceneProps> = (props) => {
     };
   }, []);
 
-  /* ---------- appearance (colour, opacity, markers, labels) ---------- */
   const { customs, statusOf, focus, zone, highlightZones, showLabels } = props;
   useEffect(() => {
     const api = apiRef.current;
@@ -487,7 +478,6 @@ export const ToothScene: React.FC<ToothSceneProps> = (props) => {
     }
   }, [customs, statusOf, focus, zone, highlightZones, showLabels]);
 
-  /* ---------- camera view ---------- */
   const { view, viewNonce } = props;
   useEffect(() => {
     apiRef.current?.go(view);
