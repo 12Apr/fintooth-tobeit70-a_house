@@ -1,38 +1,103 @@
-# FinTooth — Healthy Living (redesign)
+# 🦷 FinTooth
 
-Next.js 14 (App Router) · Supabase (Auth/Realtime/Storage/Postgres) · Drizzle ORM · Tailwind v4 · Three.js
+**แพลตฟอร์มดูแลสุขภาพช่องปากครบจบในที่เดียว** — บันทึกประวัติฟัน ปรึกษาทันตแพทย์ออนไลน์ และหาคลินิกใกล้คุณ
 
-## ติดตั้ง
-1. `npm install`
-2. Supabase → SQL Editor → รันไฟล์ `supabase/migrations/0001_fintooth.sql` (สร้างตาราง, RLS แบบ deny-by-default, Realtime policy, Storage buckets)
-3. `cp .env.example .env.local` แล้วกรอก
-   - `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (Settings → API)
-   - `DATABASE_URL` (Settings → Database → connection string, session pooler)
-   - `DATABASE_CA` (Settings → Database → SSL certificate; **บังคับบน production**)
-   - `DATA_ENCRYPTION_KEY` → `npm run gen:key` (เก็บให้ดี หายแล้วถอดรหัส Passport ไม่ได้)
-   - `GOOGLE_CLIENT_ID/SECRET` = OAuth client เดียวกับที่ตั้งใน Supabase Google provider
-   - `NEXT_PUBLIC_SITE_URL` (เช่น http://localhost:3000)
-4. Supabase → Auth → URL Configuration: เพิ่ม Redirect URL `<SITE_URL>/auth/callback`
-5. Google Cloud Console: เปิด **Google Calendar API** และเพิ่ม scope `https://www.googleapis.com/auth/calendar.events` ใน OAuth consent screen (scope นี้ต้องผ่านการ verify ถ้าจะเปิดให้คนทั่วไป; ช่วง test เพิ่มผู้ทดสอบได้)
-6. `npm run dev`
+> โปรเจกต์ของ **บ้าน Assembly Actor** สร้างขึ้นเพื่อแข่งขัน Hackathon ภายในโครงการ **TobeIT'70** ธีม **Healthy Living**
 
-## สร้างแอดมินคนแรก
-สมัครบัญชีปกติก่อน แล้วรันใน SQL Editor:
-`update public.profiles set app_role='admin' where email='you@example.com';`
-(ผู้ใช้ผ่านเบราว์เซอร์แก้ role ไม่ได้ — trigger ป้องกันไว้)
+🔗 เดโม: https://fintooth-delta.vercel.app
 
-## ลำดับการทำงานของหมอ
-สมัครเลือก “คุณหมอ” + เลขใบประกอบ (หรือ Google login แล้วไปกรอกที่ `/doctor`) → สถานะ pending → แอดมินตรวจที่ `/admin` → approved จึงแสดงใน `/consult`
+---
 
-## ความปลอดภัย (สรุป)
-- ตารางข้อมูลสำคัญ revoke จาก `anon/authenticated` — เข้าถึงผ่าน server actions (Drizzle) เท่านั้น; บราวเซอร์อ่านได้เฉพาะ appointments/messages ของตัวเองผ่าน RLS
-- Passport เข้ารหัส AES-256-GCM ระดับแอป; refresh token ของ Google เข้ารหัสเช่นกัน
-- ส่ง Passport ให้หมอโดยตัดวันเกิด เบอร์โทร ผู้ติดต่อฉุกเฉิน และข้อมูลประกันทั้งหมด **ฝั่งเซิร์ฟเวอร์** + บันทึก access log
-- จองซ้ำไม่ได้ด้วย exclusion constraint ในฐานข้อมูล; Storage เป็น private + signed URL; รูปถูก resize (ตัด EXIF)
-- CSP/HSTS/X-Frame-Options, zod validation ทุก action, rate limit, ตรวจ role ทุก action
-- Realtime สัญญาณ WebRTC ใช้ private channel จำกัดเฉพาะผู้ร่วมนัด (วิดีโอ/เสียง P2P เข้ารหัส DTLS-SRTP)
+## ทีมผู้พัฒนา — บ้าน Assembly Actor
 
-## หมายเหตุ
+สมาชิกทั้ง 10 คน โครงการ TobeIT'70
+
+1. ชินณพัฒน์ นุชอนงค์
+2. ณฐกร สิริเตชะสกุล
+3. ศรัณยกร เทพสุนทร
+4. ณัฐสินี สัมพันธ์นิรันดร
+5. ภีมพจน์ สำราญกิจเจริญ
+6. กิตติภพ แสนปัก
+7. ฐาปนพงษ์ กระแสบุตร
+8. ถิรวัตน์ ผลประเสริฐ
+9. ปรเมฆ รังวิเรนทร์
+10. ธนาวดี โพทวี
+
+---
+
+## แอปนี้สร้างขึ้นมาเพื่ออะไร
+
+คนจำนวนมากปล่อยปัญหาฟันไว้จนลุกลาม เพราะไม่รู้ว่าอาการแบบนี้ต้องไปหาหมอไหม ไม่มีประวัติการรักษาติดตัว และการไปคลินิกต้องเสียเวลาเดินทางโดยยังไม่รู้ว่าจำเป็นหรือไม่
+
+FinTooth ช่วยให้ผู้ใช้:
+
+- **รู้ตัวเร็ว** — ระบุตำแหน่งและอาการของฟันบนแผนภาพ 3 มิติ แล้วส่งให้หมอดูได้ทันที
+- **มีประวัติสุขภาพติดตัว** — Passport สุขภาพช่องปากที่เก็บข้อมูลสำคัญไว้ที่เดียว ไม่ต้องกรอกซ้ำทุกครั้งที่พบหมอ
+- **ปรึกษาหมอได้จากที่บ้าน** — จองเวลา แชท โทรเสียง หรือวิดีโอคอลกับทันตแพทย์ที่ผ่านการตรวจสอบแล้ว
+- **เจอคลินิกที่ใกล้และตรงกับที่ต้องการ** — ค้นหาจากตำแหน่งปัจจุบัน กรองตามประเภทการรักษา และกดนำทางได้เลย
+
+ทั้งหมดนี้ออกแบบโดยให้ **ข้อมูลสุขภาพของผู้ใช้ปลอดภัยเป็นอันดับแรก**
+
+---
+
+## Tech Stack
+
+| ส่วน | เทคโนโลยี |
+|---|---|
+| **Framework** | Next.js 14 (App Router) · React 18 · TypeScript |
+| **UI** | Tailwind CSS v4 · shadcn/ui-style components · lucide-react |
+| **3D** | Three.js (แผนภาพฟัน) |
+| **Backend / Auth** | Supabase — Auth (Email + Google OAuth), Realtime, Storage, PostgreSQL |
+| **ORM** | Drizzle ORM (ฝั่งเซิร์ฟเวอร์เท่านั้น) |
+| **Validation** | Zod |
+| **วิดีโอ/เสียง** | WebRTC (P2P) สื่อสัญญาณผ่าน Supabase Realtime |
+| **แผนที่คลินิก** | OpenStreetMap (Overpass API + Nominatim) |
+| **Deploy** | Vercel |
+
+---
+
+## ฟีเจอร์
+
+### สำหรับผู้ใช้ทั่วไป
+| ฟีเจอร์ | รายละเอียด |
+|---|---|
+| **สมัคร/เข้าสู่ระบบ** | อีเมล หรือ Google เลือกบทบาทตอนสมัคร (ผู้ใช้ทั่วไป / คุณหมอ) และต้องยอมรับข้อกำหนดก่อนเข้าใช้ |
+| **แบบสอบถามครั้งแรก** | 3 หน้า เก็บข้อมูลพื้นฐานเพื่อสร้าง Passport อัตโนมัติ |
+| **หน้าหลังเข้าสู่ระบบ** | การ์ด Passport พร้อมการแจ้งเตือน (เดสก์ท็อป: การ์ดซ้าย แจ้งเตือนขวา / มือถือ: การ์ดแบบบัตรประจำตัว) |
+| **Teeth Diagram 3 มิติ** | แจ้งอาการ · ฟันของฉัน · ประวัติรักษา พร้อมปุ่ม "ดูโซนคู่สบ" เพื่อดูฟันที่สบกัน |
+| **Passport สุขภาพ** | ศูนย์รวมข้อมูล แยกเป็นการ์ดตามหมวด อัปโหลดรูป/บัตรประกัน และ **ส่งออกเป็น PDF** ได้ |
+| **ปรึกษาทันตแพทย์ออนไลน์** | ดูโปรไฟล์หมอ (วุฒิ ความเชี่ยวชาญ รีวิว) เลือกวันเวลา จองได้โดยไม่ซ้อนกับนัดอื่น |
+| **ห้องปรึกษา** | แชทเรียลไทม์ (มีสถานะ "กำลังพิมพ์") · โทรเสียง · วิดีโอคอล · แนบรูป/วิดีโอ/แผนภาพฟัน |
+| **ส่ง Passport ให้หมออัตโนมัติ** | ตัดวันเกิด เบอร์โทร ผู้ติดต่อฉุกเฉิน และข้อมูลประกันออกก่อนส่งทุกครั้ง |
+| **รีวิวหลังปรึกษา** | ให้ดาวและความเห็นหลังจบการปรึกษา |
+| **เตือนก่อนนัด** | แจ้งเตือนในแอปก่อนถึงเวลานัด 15 นาที ห้องจะเปิดก่อนเวลานัด 15 นาที |
+| **คลินิกใกล้ฉัน** | ค้นหาจากตำแหน่งปัจจุบัน เรียงจากใกล้ไปไกล กรองตามประเภท (ทำฟัน ผ่าฟันคุด จัดฟัน วีเนียร์ รากฟันเทียม ฟอกสีฟัน ทันตกรรมเด็ก) แชร์ และกดนำทางด้วย Google Maps |
+
+### สำหรับทันตแพทย์
+- สมัครด้วยเลขใบอนุญาตประกอบวิชาชีพ
+- กรอกวุฒิการศึกษาและความเชี่ยวชาญให้ครบก่อนส่งขออนุมัติ
+- หลังผู้ดูแลระบบอนุมัติ จึงจะแสดงในหน้าปรึกษาออนไลน์
+- ดู Passport ของคนไข้ (เฉพาะส่วนที่ปลอดภัย) ในห้องปรึกษา
+
+### สำหรับผู้ดูแลระบบ
+- ตรวจและอนุมัติ/ปฏิเสธคำขอของทันตแพทย์ที่หน้า `/admin` (ไม่มีปุ่มลัดบน Navbar เพื่อความปลอดภัย)
+
+---
+
+## ความปลอดภัยของข้อมูล
+
+- **RLS แบบ deny-by-default** — ตารางสำคัญ revoke จาก `anon/authenticated` เข้าถึงผ่าน server actions เท่านั้น
+- **เข้ารหัสข้อมูลระดับแอป** — Passport เข้ารหัส AES-256-GCM
+- **ตัดข้อมูลส่วนตัวฝั่งเซิร์ฟเวอร์** ก่อนส่งให้หมอ พร้อมบันทึก access log
+- **กันจองซ้อน** ด้วย exclusion constraint ในฐานข้อมูล
+- **Storage เป็น private** ใช้ signed URL และตัด EXIF ออกจากรูป
+- **WebRTC** เข้ารหัส DTLS-SRTP และ signalling ผ่าน private channel เฉพาะผู้ร่วมนัด
+- CSP / HSTS / X-Frame-Options, ตรวจ role ทุก action, rate limit
+
+---
+
+### หมายเหตุ
 - วิดีโอคอลหลัง NAT เข้มงวดอาจต้องมี TURN → ตั้ง `NEXT_PUBLIC_TURN_*`
-- ข้อมูลคลินิกจาก OpenStreetMap (ฟรี) — ประเภทคลินิกกรองจากชื่อ/แท็ก จึงอาจไม่ครบ
-- Rate limit เป็น in-memory ต่อ instance; ถ้า deploy หลาย instance ควรเปลี่ยนเป็น Redis/Upstash
+- ข้อมูลคลินิกมาจาก OpenStreetMap (ฟรี) ประเภทคลินิกกรองจากชื่อ/แท็ก จึงอาจไม่ครบทุกแห่ง
+- Rate limit เป็น in-memory ต่อ instance ถ้า deploy หลาย instance ควรเปลี่ยนเป็น Redis/Upstash
+- การปรึกษาออนไลน์ไม่ใช่บริการฉุกเฉิน หากมีอาการรุนแรงให้โทร 1669
