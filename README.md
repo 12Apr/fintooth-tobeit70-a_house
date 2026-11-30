@@ -46,11 +46,11 @@ FinTooth ช่วยให้ผู้ใช้:
 |---|---|
 | **Framework** | Next.js 14 (App Router) · React 18 · TypeScript |
 | **UI** | Tailwind CSS v4 · shadcn/ui-style components · lucide-react |
-| **3D** | Three.js (แผนภาพฟัน) |
+| **3D** | Three.js (Diagram ของฟัน) |
 | **Backend / Auth** | Supabase — Auth (Email + Google OAuth), Realtime, Storage, PostgreSQL |
-| **ORM** | Drizzle ORM (ฝั่งเซิร์ฟเวอร์เท่านั้น) |
+| **ORM** | Drizzle ORM |
 | **Validation** | Zod |
-| **วิดีโอ/เสียง** | WebRTC (P2P) สื่อสัญญาณผ่าน Supabase Realtime |
+| **วิดีโอ/เสียง** | WebRTC (P2P) |
 | **แผนที่คลินิก** | OpenStreetMap (Overpass API + Nominatim) |
 | **Deploy** | Vercel |
 
