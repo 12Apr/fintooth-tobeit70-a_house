@@ -67,10 +67,6 @@ export function AuthCard({ initialError }: { initialError?: string }) {
           </div>
         </fieldset>
       )}
-      <label className={cn("mb-4 flex cursor-pointer items-start gap-3 rounded-2xl border p-3 text-sm transition", agree ? "border-primary-400 bg-primary-50" : "border-line bg-white")}>
-        <input type="checkbox" checked={agree} onChange={(e) => setAgree(e.target.checked)} className="mt-0.5 h-5 w-5 shrink-0 accent-[var(--color-primary-600)]" />
-        <span>ฉันได้อ่านและยอมรับ <Link href="/terms" target="_blank" className="font-medium text-primary-700 underline">ข้อกำหนดการใช้งาน</Link> และ <Link href="/privacy" target="_blank" className="font-medium text-primary-700 underline">นโยบายความเป็นส่วนตัว</Link> รวมถึงการจัดเก็บข้อมูลสุขภาพของฉันตามที่ระบุ</span>
-      </label>
       <form onSubmit={submit} className="space-y-4">
         {tab === "signup" && <Field label="ชื่อ - นามสกุล"><Input value={f.fullName} onChange={set("fullName")} autoComplete="name" required maxLength={120} /></Field>}
         <Field label="อีเมล"><Input type="email" value={f.email} onChange={set("email")} autoComplete="email" required inputMode="email" /></Field>
@@ -88,7 +84,10 @@ export function AuthCard({ initialError }: { initialError?: string }) {
         <Button type="submit" variant="outline" size="lg" className="w-full" disabled={!agree}><GoogleIcon />{tab === "signup" ? `สมัครด้วย Google (${role === "doctor" ? "คุณหมอ" : "ผู้ใช้ทั่วไป"})` : "เข้าสู่ระบบด้วย Google"}</Button>
       </form>
       {tab === "signup" && role === "doctor" && <p className="mt-2 text-xs text-ink-soft">สมัครด้วย Google ได้เลย แล้วไปกรอกเลขใบประกอบในหน้าระบบของหมออีกครั้ง</p>}
-      <p className="mt-5 text-center text-xs text-ink-soft">เมื่อเข้าใช้งาน แสดงว่าคุณยินยอมให้ระบบจัดเก็บข้อมูลสุขภาพอย่างปลอดภัยตามนโยบายความเป็นส่วนตัว (PDPA)</p>
+      <label className={cn("mt-5 flex cursor-pointer items-start gap-3 rounded-2xl border p-3 text-sm transition", agree ? "border-primary-400 bg-primary-50" : "border-line bg-white")}>
+        <input type="checkbox" checked={agree} onChange={(e) => setAgree(e.target.checked)} className="mt-0.5 h-5 w-5 shrink-0 accent-[var(--color-primary-600)]" />
+        <span>ฉันได้อ่านและยอมรับ <Link href="/terms" target="_blank" className="font-medium text-primary-700 underline">ข้อกำหนดการใช้งาน</Link> และ <Link href="/privacy" target="_blank" className="font-medium text-primary-700 underline">นโยบายความเป็นส่วนตัว</Link> รวมถึงการจัดเก็บข้อมูลสุขภาพของฉันตามที่ระบุ</span>
+      </label>
     </div>
   );
 }
