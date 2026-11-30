@@ -3,7 +3,6 @@ import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
-import { CALENDAR_SCOPE } from "@/lib/gcal";
 import { rateLimit } from "@/lib/ratelimit";
 import { fail, type ActionResult } from "@/lib/auth";
 const ip = () => headers().get("x-forwarded-for")?.split(",")[0]?.trim() ?? "local";
@@ -36,8 +35,7 @@ export async function googleStart(role: "patient" | "doctor" | "login"): Promise
   const r = role === "doctor" ? "doctor" : role === "patient" ? "patient" : "";
   cookies().set("ft_role", r || "login", { httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "lax", maxAge: 600, path: "/" });
   const { data, error } = await createClient().auth.signInWithOAuth({ provider: "google",
-    options: { redirectTo: site(), scopes: `${CALENDAR_SCOPE} openid email profile`,
-      queryParams: { access_type: "offline", prompt: "consent" } } }); // offline+consent => refresh token for Calendar
+    options: { redirectTo: site(), scopes: "openid email profile" } }); // basic scopes only: no Google verification warning
   if (error || !data.url) redirect("/login?error=oauth");
   redirect(data.url);
 }

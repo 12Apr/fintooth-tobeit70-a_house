@@ -5,7 +5,6 @@ import { z } from "zod";
 import { db, t } from "@/lib/db";
 import { actionMe, fail, msg, type ActionResult } from "@/lib/auth";
 import { rateLimit } from "@/lib/ratelimit";
-import { createCalendarEvent, deleteCalendarEvent, hasCalendar } from "@/lib/gcal";
 import { MAX_BOOKING_DAYS, MIN_LEAD_MINUTES, addDays, bkkToDate, bkkToday } from "@/lib/time";
 import { getAppointmentFor, slotsFor } from "@/lib/consult-server";
 const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/); const uuid = z.string().uuid();
@@ -17,7 +16,7 @@ export async function getSlots(doctorId: string, date: string): Promise<ActionRe
     const me = await actionMe(["patient"]); const p = z.object({ d: uuid, date: isoDate }).safeParse({ d: doctorId, date }); if (!p.success) return fail("ข้อมูลไม่ถูกต้อง");
     const today = bkkToday(); if (date < today || date > addDays(today, MAX_BOOKING_DAYS)) return { ok: true, slots: [], calendar: false };
     const doc = await doctorOrNull(doctorId); if (!doc) return fail("ไม่พบหมอ");
-    return { ok: true, slots: await slotsFor(doctorId, date, doc.slotMinutes, MIN_LEAD_MINUTES * 60_000), calendar: await hasCalendar(me.id) };
+    return { ok: true, slots: await slotsFor(doctorId, date, doc.slotMinutes, MIN_LEAD_MINUTES * 60_000), calendar: false };
   } catch (e) { return fail(msg(e)); }
 }
 export async function getDoctorReviews(doctorId: string): Promise<ActionResult<{ items: { id: string; rating: number; comment: string; at: string; who: string }[] }>> {
@@ -27,7 +26,7 @@ export async function getDoctorReviews(doctorId: string): Promise<ActionResult<{
     return { ok: true, items: rows.filter((x) => x.r.comment).map(({ r, name }) => ({ id: r.id, rating: r.rating, comment: r.comment ?? "", at: r.createdAt.toISOString(), who: name ? `${name.trim().slice(0, 1)}****` : "ผู้ใช้งาน" })) }; // reviewer masked
   } catch (e) { return fail(msg(e)); }
 }
-export async function bookAppointment(input: unknown): Promise<ActionResult<{ id: string; calendar: "added" | "not_connected" | "failed" }>> {
+export async function bookAppointment(input: unknown): Promise<ActionResult<{ id: string }>> {
   try {
     const me = await actionMe(["patient"]);
     const p = z.object({ doctorId: uuid, date: isoDate, time: z.string().regex(/^\d{2}:\d{2}$/), reason: z.string().trim().max(500).optional() }).safeParse(input); if (!p.success) return fail("ข้อมูลไม่ถูกต้อง");
@@ -41,15 +40,8 @@ export async function bookAppointment(input: unknown): Promise<ActionResult<{ id
     let id: string;
     try { const [row] = await db.insert(t.appointments).values({ patientId: me.id, doctorId, startsAt, endsAt, reason: reason || null }).returning({ id: t.appointments.id }); id = row.id; }
     catch (e) { if (dbCode(e) === "23P01" || dbCode(e) === "23505") return fail("เวลานี้ถูกจองแล้ว หรือคุณมีนัดซ้อนกับช่วงเวลานี้"); throw e; } // DB exclusion constraint = race-proof
-    const [dp] = await db.select({ n: t.profiles.fullName }).from(t.profiles).where(eq(t.profiles.id, doctorId)).limit(1);
-    const link = `${process.env.NEXT_PUBLIC_SITE_URL ?? ""}/consult/room/${id}`;
-    const [pe, de] = await Promise.all([
-      createCalendarEvent(me.id, { summary: `ปรึกษาทันตแพทย์ออนไลน์ — ${dp?.n ?? "หมอ"}`, description: `เข้าห้องปรึกษา: ${link}`, start: startsAt, end: endsAt }),
-      createCalendarEvent(doctorId, { summary: "ปรึกษาผู้ป่วยออนไลน์ (FinTooth)", description: `เข้าห้องปรึกษา: ${link}`, start: startsAt, end: endsAt }),
-    ]);
-    await db.update(t.appointments).set({ patientGcalEventId: pe, doctorGcalEventId: de }).where(eq(t.appointments.id, id));
     revalidatePath("/", "layout");
-    return { ok: true, id, calendar: pe ? "added" : (await hasCalendar(me.id)) ? "failed" : "not_connected" };
+    return { ok: true, id };
   } catch (e) { return fail(msg(e)); }
 }
 export async function cancelAppointment(id: string): Promise<ActionResult> {
@@ -57,7 +49,6 @@ export async function cancelAppointment(id: string): Promise<ActionResult> {
     const me = await actionMe(["patient", "doctor"]); if (!uuid.safeParse(id).success) return fail("ข้อมูลไม่ถูกต้อง");
     const a = await getAppointmentFor(id, me.id); if (!a || a.status !== "booked" || a.startsAt.getTime() < Date.now()) return fail("ยกเลิกไม่ได้");
     await db.update(t.appointments).set({ status: "cancelled", endedAt: new Date() }).where(eq(t.appointments.id, id));
-    await Promise.all([deleteCalendarEvent(a.patientId, a.patientGcalEventId), deleteCalendarEvent(a.doctorId, a.doctorGcalEventId)]);
     revalidatePath("/", "layout"); return { ok: true };
   } catch (e) { return fail(msg(e)); }
 }

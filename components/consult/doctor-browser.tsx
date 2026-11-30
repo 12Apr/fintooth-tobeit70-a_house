@@ -34,15 +34,12 @@ function Booking({ d, onBack, onDone }: { d: DoctorCardData; onBack: () => void;
   const today = bkkToday(); const days = Array.from({ length: 14 }, (_, i) => addDays(today, i));
   const [date, setDate] = React.useState(today); const [slots, setSlots] = React.useState<{ time: string; available: boolean }[] | null>(null);
   const [time, setTime] = React.useState(""); const [reason, setReason] = React.useState(""); const [pending, start] = React.useTransition(); const [err, setErr] = React.useState("");
-  const [result, setResult] = React.useState<null | { id: string; calendar: "added" | "not_connected" | "failed" }>(null);
+  const [result, setResult] = React.useState<null | { id: string }>(null);
   React.useEffect(() => { let live = true; setSlots(null); setTime(""); getSlots(d.id, date).then((r) => { if (live) setSlots(r.ok ? r.slots : []); }); return () => { live = false; }; }, [d.id, date]);
   if (result) return (
     <div className="space-y-4 text-center">
       <CheckCircle2 className="mx-auto h-14 w-14 text-ok" /><h3 className="text-xl font-semibold">จองสำเร็จ</h3><p className="text-sm text-ink-soft">{date} เวลา {time} น. กับ {d.name}</p>
-      {result.calendar === "added" ? <p className="rounded-xl bg-emerald-50 p-3 text-sm text-emerald-800">เพิ่มลง Google Calendar ของคุณแล้ว และจะเตือนก่อนเริ่ม 15 นาที</p> : (
-        <div className="rounded-xl bg-primary-50 p-3 text-sm text-primary-900"><p>{result.calendar === "failed" ? "เพิ่มลงปฏิทินไม่สำเร็จ" : "ยังไม่ได้เชื่อม Google Calendar"} — ระบบยังเตือนในแอปก่อนเริ่ม 15 นาที</p>
-          <form action={googleStart.bind(null, "login")}><Button type="submit" variant="soft" size="sm" className="mt-2">เชื่อม Google Calendar</Button></form></div>
-      )}
+      <p className="rounded-xl bg-primary-50 p-3 text-sm text-primary-900">ระบบจะแจ้งเตือนในแอปก่อนเริ่ม 15 นาที และเปิดห้องปรึกษาให้เข้าได้ตั้งแต่ 15 นาทีก่อนนัด</p>
       <div className="flex gap-3"><Button variant="outline" className="flex-1" onClick={onDone}>ปิด</Button><Link href={`/consult/room/${result.id}`} className="inline-flex h-11 flex-1 items-center justify-center rounded-xl bg-primary-600 font-medium text-white">ไปที่ห้องปรึกษา</Link></div>
     </div>
   );
@@ -66,7 +63,7 @@ function Booking({ d, onBack, onDone }: { d: DoctorCardData; onBack: () => void;
         <Button className="flex-1" disabled={!time || pending} onClick={() => start(async () => {
           setErr(""); const r = await bookAppointment({ doctorId: d.id, date, time, reason });
           if (!r.ok) { setErr(r.error); const s = await getSlots(d.id, date); if (s.ok) setSlots(s.slots); setTime(""); return; }
-          setResult({ id: r.id, calendar: r.calendar });
+          setResult({ id: r.id });
         })}>{pending ? <Loader2 className="h-4 w-4 animate-spin" /> : <CalendarPlus className="h-4 w-4" />}ยืนยันการจอง</Button></div>
     </div>
   );

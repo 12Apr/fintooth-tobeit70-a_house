@@ -1,5 +1,6 @@
 "use client";
 import * as React from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Stethoscope, User, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -25,10 +26,12 @@ export function AuthCard({ initialError }: { initialError?: string }) {
   const [pending, start] = React.useTransition();
   const [err, setErr] = React.useState(noAccount ? "ไม่มีอีเมลนี้ในระบบ กรุณาสมัครสมาชิกก่อน" : initialError === "rate" ? "ลองใหม่ภายหลัง" : initialError ? "เข้าสู่ระบบด้วย Google ไม่สำเร็จ กรุณาลองใหม่" : "");
   const [info, setInfo] = React.useState("");
+  const [agree, setAgree] = React.useState(false);
   const [f, setF] = React.useState({ fullName: "", email: "", password: "", licenseNumber: "" });
   const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement>) => setF((s) => ({ ...s, [k]: e.target.value }));
   const submit = (e: React.FormEvent) => {
     e.preventDefault(); setErr(""); setInfo("");
+    if (!agree) return setErr("กรุณายอมรับข้อกำหนดการใช้งานและนโยบายความเป็นส่วนตัวก่อน");
     start(async () => {
       if (tab === "login") {
         const r = await signInEmail({ email: f.email, password: f.password });
@@ -64,6 +67,10 @@ export function AuthCard({ initialError }: { initialError?: string }) {
           </div>
         </fieldset>
       )}
+      <label className={cn("mb-4 flex cursor-pointer items-start gap-3 rounded-2xl border p-3 text-sm transition", agree ? "border-primary-400 bg-primary-50" : "border-line bg-white")}>
+        <input type="checkbox" checked={agree} onChange={(e) => setAgree(e.target.checked)} className="mt-0.5 h-5 w-5 shrink-0 accent-[var(--color-primary-600)]" />
+        <span>ฉันได้อ่านและยอมรับ <Link href="/terms" target="_blank" className="font-medium text-primary-700 underline">ข้อกำหนดการใช้งาน</Link> และ <Link href="/privacy" target="_blank" className="font-medium text-primary-700 underline">นโยบายความเป็นส่วนตัว</Link> รวมถึงการจัดเก็บข้อมูลสุขภาพของฉันตามที่ระบุ</span>
+      </label>
       <form onSubmit={submit} className="space-y-4">
         {tab === "signup" && <Field label="ชื่อ - นามสกุล"><Input value={f.fullName} onChange={set("fullName")} autoComplete="name" required maxLength={120} /></Field>}
         <Field label="อีเมล"><Input type="email" value={f.email} onChange={set("email")} autoComplete="email" required inputMode="email" /></Field>
@@ -74,11 +81,11 @@ export function AuthCard({ initialError }: { initialError?: string }) {
         )}
         {err && <p role="alert" className="rounded-xl bg-rose-50 px-3 py-2 text-sm text-danger">{err}</p>}
         {info && <p role="status" className="rounded-xl bg-emerald-50 px-3 py-2 text-sm text-emerald-800">{info}</p>}
-        <Button type="submit" size="lg" className="w-full" disabled={pending}>{pending && <Loader2 className="h-4 w-4 animate-spin" />}{tab === "login" ? "เข้าสู่ระบบ" : "สร้างบัญชี"}</Button>
+        <Button type="submit" size="lg" className="w-full" disabled={pending || !agree}>{pending && <Loader2 className="h-4 w-4 animate-spin" />}{tab === "login" ? "เข้าสู่ระบบ" : "สร้างบัญชี"}</Button>
       </form>
       <div className="my-5 flex items-center gap-3 text-xs text-ink-soft"><span className="h-px flex-1 bg-line" />หรือ<span className="h-px flex-1 bg-line" /></div>
       <form action={googleStart.bind(null, tab === "signup" ? role : "login")}>
-        <Button type="submit" variant="outline" size="lg" className="w-full"><GoogleIcon />{tab === "signup" ? `สมัครด้วย Google (${role === "doctor" ? "คุณหมอ" : "ผู้ใช้ทั่วไป"})` : "เข้าสู่ระบบด้วย Google"}</Button>
+        <Button type="submit" variant="outline" size="lg" className="w-full" disabled={!agree}><GoogleIcon />{tab === "signup" ? `สมัครด้วย Google (${role === "doctor" ? "คุณหมอ" : "ผู้ใช้ทั่วไป"})` : "เข้าสู่ระบบด้วย Google"}</Button>
       </form>
       {tab === "signup" && role === "doctor" && <p className="mt-2 text-xs text-ink-soft">สมัครด้วย Google ได้เลย แล้วไปกรอกเลขใบประกอบในหน้าระบบของหมออีกครั้ง</p>}
       <p className="mt-5 text-center text-xs text-ink-soft">เมื่อเข้าใช้งาน แสดงว่าคุณยินยอมให้ระบบจัดเก็บข้อมูลสุขภาพอย่างปลอดภัยตามนโยบายความเป็นส่วนตัว (PDPA)</p>

@@ -6,7 +6,7 @@ export const metadata: Metadata = { title: "เข้าสู่ระบบ" }
 const POINTS = [
   { I: ShieldCheck, text: "ข้อมูลสุขภาพเข้ารหัสทุกชั้น ส่งให้หมอเฉพาะเท่าที่จำเป็น" },
   { I: Stethoscope, text: "ปรึกษาหมอผ่านแชท เสียง และวิดีโอ" },
-  { I: CalendarCheck, text: "จองแล้วเข้า Google Calendar ให้ทันที พร้อมเตือนก่อน 15 นาที" },
+  { I: CalendarCheck, text: "จองง่าย เลือกวันเวลา พร้อมแจ้งเตือนก่อนนัด 15 นาที" },
 ];
 export default function LoginPage({ searchParams }: { searchParams: { error?: string } }) {
   return (

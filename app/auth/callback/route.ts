@@ -2,7 +2,6 @@ import { NextResponse, type NextRequest } from "next/server";
 import { eq, sql } from "drizzle-orm";
 import { createClient } from "@/lib/supabase/server";
 import { db, t } from "@/lib/db";
-import { saveRefreshToken, CALENDAR_SCOPE } from "@/lib/gcal";
 import { getMe, homeFor } from "@/lib/auth";
 export async function GET(request: NextRequest) {
   const { searchParams, origin } = new URL(request.url);
@@ -24,8 +23,6 @@ export async function GET(request: NextRequest) {
       request.cookies.getAll().filter((c) => c.name.startsWith("sb-")).forEach((c) => out.cookies.delete(c.name)); out.cookies.delete("ft_role"); return out;
     }
   }
-  const rt = data.session.provider_refresh_token;
-  if (rt) await saveRefreshToken(data.user.id, rt, CALENDAR_SCOPE).catch(() => {});
   let me = await getMe();
   // Doctor via Google: only for a brand-new account; stays hidden until licence entered + admin approves.
   if (me && role === "doctor" && me.role === "patient" && !me.onboarded) {
