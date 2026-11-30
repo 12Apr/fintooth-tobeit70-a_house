@@ -1,7 +1,8 @@
 "use client";
 import * as React from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Camera, CheckCircle2, ImagePlus, Loader2, Mic, MicOff, Paperclip, Phone, PhoneOff, ScanFace, Send, ShieldCheck, Video, VideoOff, Star } from "lucide-react";
+import { ArrowLeft, Camera, CheckCircle2, ImagePlus, Loader2, Mic, MicOff, Paperclip, Phone, PhoneOff, ScanFace, Send, ShieldCheck, Video, VideoOff, Star } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/input";
 import { useToast } from "@/components/ui/toast";
@@ -50,7 +51,7 @@ export function Room({ appointmentId, meId, role, otherName, startsAt, endsAt, i
   const [call, setCall] = React.useState<CallState>("idle"); const [withVideo, setWithVideo] = React.useState(false); const [mic, setMic] = React.useState(true); const [cam, setCam] = React.useState(true);
   const [peerTyping, setPeerTyping] = React.useState(false); const typingTimer = React.useRef<ReturnType<typeof setTimeout> | null>(null); const lastTypingSent = React.useRef(0);
   const [ending, setEnding] = React.useState(false); const [uploading, setUploading] = React.useState(false);
-  const clientRef = React.useRef<CallClient | null>(null); const localRef = React.useRef<HTMLVideoElement>(null); const remoteRef = React.useRef<HTMLVideoElement>(null); const endRef = React.useRef<HTMLDivElement>(null);
+  const clientRef = React.useRef<CallClient | null>(null); const localRef = React.useRef<HTMLVideoElement>(null); const remoteRef = React.useRef<HTMLVideoElement>(null); const listRef = React.useRef<HTMLDivElement>(null); const contentRef = React.useRef<HTMLDivElement>(null); const stick = React.useRef(true);
   const [localStream, setLocal] = React.useState<MediaStream | null>(null); const [remoteStream, setRemote] = React.useState<MediaStream | null>(null);
 
   const open = !done && now >= new Date(startsAt).getTime() - 15 * 60_000 && now <= new Date(endsAt).getTime() + 30 * 60_000;
@@ -71,7 +72,14 @@ export function Room({ appointmentId, meId, role, otherName, startsAt, endsAt, i
   }, [appointmentId, add, initialState, open]);
 
   React.useEffect(() => { if (role === "patient" && open && !done) void ensurePassportShared(appointmentId); }, [role, open, done, appointmentId]);
-  React.useEffect(() => { endRef.current?.scrollIntoView({ behavior: "smooth", block: "end" }); }, [msgs.length]);
+  // scroll only inside the message list; follow new content while the user is near the bottom
+  const toBottom = React.useCallback(() => { const el = listRef.current; if (el) el.scrollTop = el.scrollHeight; }, []);
+  React.useEffect(() => { const last = msgs[msgs.length - 1]; if (stick.current || last?.senderId === meId) { stick.current = true; toBottom(); } }, [msgs, peerTyping, done, didReview, meId, toBottom]);
+  React.useEffect(() => {
+    const c = contentRef.current; if (!c || typeof ResizeObserver === "undefined") return;
+    const ro = new ResizeObserver(() => { if (stick.current) toBottom(); }); ro.observe(c); return () => ro.disconnect();
+  }, [toBottom, initialState, open]);
+  React.useEffect(() => { document.body.style.overflow = "hidden"; return () => { document.body.style.overflow = ""; }; }, []);
 
   React.useEffect(() => {
     if (!open || done) return;
@@ -104,9 +112,13 @@ export function Room({ appointmentId, meId, role, otherName, startsAt, endsAt, i
   const inCall = call === "calling" || call === "connected";
 
   return (
-    <div className="mx-auto flex h-[calc(100dvh-8.5rem)] max-w-3xl flex-col md:h-[calc(100dvh-9.5rem)]">
+    <div className="fixed inset-0 z-50 bg-white"><div className="mx-auto flex h-dvh max-w-3xl flex-col">
+      <div className="flex shrink-0 items-center gap-2 border-b border-line bg-white px-3 py-2.5">
+        <Link href={role === "doctor" ? "/doctor" : "/consult/appointments"} aria-label="กลับ" className="grid h-9 w-9 place-items-center rounded-full hover:bg-primary-50"><ArrowLeft className="h-5 w-5" /></Link>
+        <p className="truncate font-semibold">{otherName || "ห้องปรึกษา"}</p>
+      </div>
       {(inCall || call === "incoming") && (
-        <div className="relative bg-ink">
+        <div className="relative shrink-0 bg-ink">
           {call === "incoming" ? (
             <div className="flex items-center justify-between gap-3 p-4 text-white"><p className="font-medium">{otherName || "อีกฝ่าย"} กำลังโทรหา ({withVideo ? "วิดีโอ" : "เสียง"})</p>
               <div className="flex gap-2"><Button variant="danger" size="sm" onClick={() => clientRef.current?.decline()}><PhoneOff className="h-4 w-4" />ปฏิเสธ</Button><Button size="sm" className="bg-emerald-600 hover:bg-emerald-700" onClick={() => clientRef.current?.accept()}><Phone className="h-4 w-4" />รับสาย</Button></div></div>
@@ -124,7 +136,8 @@ export function Room({ appointmentId, meId, role, otherName, startsAt, endsAt, i
         </div>
       )}
 
-      <div className="flex-1 space-y-3 overflow-y-auto bg-primary-50/40 px-4 py-4" aria-live="polite">
+      <div ref={listRef} onScroll={(e) => { const el = e.currentTarget; stick.current = el.scrollHeight - el.scrollTop - el.clientHeight < 80; }} className="min-h-0 flex-1 overflow-y-auto overscroll-contain bg-primary-50/40" aria-live="polite">
+      <div ref={contentRef} className="space-y-3 px-4 py-4">
         {role === "patient" && <p className="mx-auto flex w-fit items-center gap-1.5 rounded-full bg-white px-3 py-1.5 text-xs text-ink-soft shadow-soft"><ShieldCheck className="h-3.5 w-3.5 text-primary-600" />ระบบส่ง Passport ให้หมอแล้ว (ไม่รวมวันเกิด เบอร์โทร ผู้ติดต่อฉุกเฉิน และข้อมูลประกัน)</p>}
         {msgs.map((m) => {
           if (m.kind === "system") return <p key={m.id} className="text-center text-xs text-ink-soft">{m.body}</p>;
@@ -146,11 +159,11 @@ export function Room({ appointmentId, meId, role, otherName, startsAt, endsAt, i
         )}
         {done && role === "patient" && !didReview && <ReviewBox id={appointmentId} onDone={() => setDidReview(true)} />}
         {done && didReview && <p className="flex items-center justify-center gap-1.5 text-sm text-ok"><CheckCircle2 className="h-4 w-4" />ขอบคุณสำหรับรีวิว <Stars value={5} size={12} /></p>}
-        <div ref={endRef} />
+      </div>
       </div>
 
       {open && !done ? (
-        <div className="border-t border-line bg-white p-3">
+        <div className="shrink-0 border-t border-line bg-white p-3">
           <div className="mb-2 flex flex-wrap items-center gap-2">
             <Button size="sm" variant="soft" disabled={call !== "idle"} onClick={() => clientRef.current?.start(false)}><Phone className="h-4 w-4" />โทรเสียง</Button>
             <Button size="sm" variant="soft" disabled={call !== "idle"} onClick={() => clientRef.current?.start(true)}><Video className="h-4 w-4" />วิดีโอคอล</Button>
@@ -162,7 +175,7 @@ export function Room({ appointmentId, meId, role, otherName, startsAt, endsAt, i
           <div className="flex items-end gap-2"><Paperclip className="mb-3 hidden h-5 w-5 text-ink-soft" /><Textarea value={text} onChange={(e) => onType(e.target.value)} rows={1} maxLength={4000} placeholder="พิมพ์ข้อความ…" className="max-h-32 min-h-11 flex-1"
             onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); void send(); } }} /><Button size="icon" aria-label="ส่ง" disabled={!text.trim() || sending} onClick={send}>{sending ? <Loader2 className="h-5 w-5 animate-spin" /> : <Send className="h-5 w-5" />}</Button></div>
         </div>
-      ) : <p className="border-t border-line bg-white p-3 text-center text-sm text-ink-soft"><Camera className="mr-1 inline h-4 w-4" />การปรึกษานี้สิ้นสุดแล้ว</p>}
-    </div>
+      ) : <p className="shrink-0 border-t border-line bg-white p-3 text-center text-sm text-ink-soft"><Camera className="mr-1 inline h-4 w-4" />การปรึกษานี้สิ้นสุดแล้ว</p>}
+    </div></div>
   );
 }
