@@ -9,7 +9,8 @@ type Stored = Omit<PassportData, "lastDentalCheck" | "insuranceResetDate">;
 export async function loadPassportRow(userId: string) {
   const [row] = await db.select().from(t.passports).where(eq(t.passports.userId, userId)).limit(1);
   if (!row) return null;
-  const data = decryptJson<Partial<Stored>>(row.dataEnc);
+  let data: Partial<Stored> = {};
+  try { data = decryptJson<Partial<Stored>>(row.dataEnc); } catch { console.error("[passport] cannot decrypt stored data (key changed?) for", userId); }
   return { row, data: { ...EMPTY_PASSPORT, ...data, lastDentalCheck: row.lastDentalCheck ?? "", insuranceResetDate: row.insuranceResetDate ?? "" } as PassportData };
 }
 export async function signedUrl(bucket: string, path: string | null | undefined, ttl = 3600): Promise<string | null> {
